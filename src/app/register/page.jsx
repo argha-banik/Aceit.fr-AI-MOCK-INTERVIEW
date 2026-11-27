@@ -33,6 +33,11 @@ const page = () => {
       return;
     }
 
+    if (!userEmail.includes('@gmail.com') && !userEmail.includes('@outlook.com')){
+      toast.error("Enter a valid address!!");
+      return;
+    }
+
     setSubmitting(true)
     const id = toast.loading("Registering..")
     try {
