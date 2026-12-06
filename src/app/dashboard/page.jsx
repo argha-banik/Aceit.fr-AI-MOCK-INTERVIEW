@@ -49,7 +49,7 @@ const page = () => {
       toast.error(message);
       console.error(error);
     } finally {
-      setSubmitting(false);
+      setSubmiting(false);
       toast.dismiss(id);
     }
   };
