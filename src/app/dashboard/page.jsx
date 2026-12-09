@@ -1,7 +1,7 @@
 "use client";
 import { interviewDomains, interviewTypes } from "@/data/interview";
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useState , useEffect } from "react";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { toast } from "sonner";
 
@@ -17,7 +17,26 @@ const page = () => {
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const [submiting , setSubmiting] = useState(false)
+  const [submiting , setSubmiting] = useState(false);
+
+  const [interviewStore , setinterviewStore] = useState([]);
+
+  useEffect(()=>{
+      const fetchInterview = async () => {
+      try {
+        const res = await axios.get(
+          "/api/interview",{withCredentials: true}
+        )
+        console.log(res.data);
+        setinterviewStore(res.data.found)
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchInterview();
+  },[])
+
+
 
   const submit = async () => {
     if (submiting ) return;
@@ -42,6 +61,7 @@ const page = () => {
       if (res.status === 200) {
         toast.dismiss(id);
         toast.success("interview created successfully :)");
+        // console.log(res.data);
         setIsOpen(false);
       }
     } catch (error) {
@@ -58,25 +78,22 @@ const page = () => {
     <>
       <div className="w-full  h-screen  flex flex-col justify-start items-center overflow-hidden relative">
         <div className="w-full z-10 absolute h-screen bottom-0">
-          <video
+          <img
             className="h-full  w-full object-cover"
-            src="/assets/bg_video.mp4"
-            muted
-            autoPlay
-            loop
+            src="/assets/dashboard_bg.jpg"
           />
         </div>
 
         <div className="flex z-30 flex-col text-white justify-between items-center gap-10 mt-6 ">
-          <h1 className="text-3xl font-bold md:text-6xl ">
+          <h1 className="text-3xl font-bold md:text-6xl text-shadow-lg/40 montserrat-normal select-none ">
             Interview Schedule
           </h1>
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-1 focus:ring-blue-500 "
+            className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-1 focus:ring-blue-500 shadow-2xl "
           >
             <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
-            <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full  px-6 py-1 text-sm font-medium bg-[#1e0345] text-white backdrop-blur-3xl">
+            <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full  px-6 py-1 text-sm font-medium bg-[#1e0345] text-white backdrop-blur-3xl select-none">
               Add New Interview
             </span>
           </button>
@@ -85,7 +102,7 @@ const page = () => {
         {/* starting form  */}
 
         <div
-          className={`${isOpen ? "block" : "hidden"} w-[90%] md:w-[75%] md:text-3xl h-auto pb-5 z-30 mt-10 py-5 px-5 gap-3 rounded-3xl backdrop-blur-3xl bg-white/[10%]  flex flex-col text-xl text-white`}
+          className={`${isOpen ? "block" : "hidden"} w-[90%] md:w-[75%] lg:w-[50%] lg:text-2xl md:text-3xl h-auto pb-5 z-30 mt-10 py-5 px-5 gap-3 rounded-3xl backdrop-blur-3xl bg-white/[10%]  flex flex-col text-xl text-white shadow-2xl`}
         >
           <input
             onChange={(e) => setName(e.target.value)}
@@ -159,6 +176,17 @@ const page = () => {
               Submit
             </button>
           </div>
+        </div>
+
+        {/* fetching list */}
+        <div className="w-full md:w-[70%] mt-10 h-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 justify-items-center z-30 px-3 py-5 bg-amber-50 ">
+            {interviewStore.map((item,index)=>{
+              return <div key={index} className="w-full h-auto flex flex-col justify-center items-start mb-5">
+                <p>{item.name}</p>
+                <p>{item.domain}</p>
+                <p>{item.interviewType}</p>
+              </div>
+            })}
         </div>
       </div>
     </>

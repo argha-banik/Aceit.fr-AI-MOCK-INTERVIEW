@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { connectdb } from "@/config/connectdb";
 import { User } from "@/models/user";
 import jwt from "jsonwebtoken";
+import * as jose from 'jose';
 
 export async function POST(req) {
   await connectdb();
@@ -14,6 +15,7 @@ export async function POST(req) {
   if (type === "login") {
     const { email, password } = body;
     try {
+
       const found = await User.findOne({email});
       if (!found){
         return NextResponse.json(

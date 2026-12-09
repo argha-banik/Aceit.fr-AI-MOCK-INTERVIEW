@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { Interview } from "@/models/interview";
 import { connectdb } from "@/config/connectdb";
+import * as jose from 'jose';
 
 export async function POST(req) {
   await connectdb();
@@ -9,9 +10,17 @@ export async function POST(req) {
   const body = await req.json();
   const { name, domain, interview, experience } = body;
   try {
+
+      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+      const token = req.cookies.get("token")?.value;
+
+      const { payload } = await jose.jwtVerify(token, secret);
+
+
     const ai = new GoogleGenAI({
         apiKey:process.env.GEMINI_API_KEY
     });
+
 
     const prompt = `DATA:${name},${domain},${interview},${experience}.
                     You are an AI assistent of a Mock INterview Platform called ACEIT.FR and I have provied you
@@ -30,7 +39,7 @@ export async function POST(req) {
     });
 
     const newInterview = new Interview({
-         name, domain, interviewType: interview, experience, questions:interaction.output_text 
+         name, userEmail: payload.email, domain, interviewType: interview, experience, questions:interaction.output_text 
     });
 
     await newInterview.save();
@@ -39,6 +48,7 @@ export async function POST(req) {
             {
               success: true,
               message: "Interview created",
+              newInterview ,
             },
             {
               status: 200,
@@ -56,4 +66,45 @@ export async function POST(req) {
         },
       );
   }
+}
+
+
+export async function GET(req){
+
+  await connectdb();
+   try {
+
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+    const token = req.cookies.get("token")?.value;
+
+    const { payload } = await jose.jwtVerify(token, secret);
+
+    const found = await Interview.find({userEmail:payload.email});
+
+    
+       return NextResponse.json(
+            {
+              success: true,
+              message: "All Interviews Fetched",
+              found ,
+            },
+            {
+              status: 200,
+            },
+          );
+
+   } catch (error) {
+    
+       return NextResponse.json(
+            {
+              success: false,
+              message: "Something went wrong",
+              found ,
+            },
+            {
+              status: 500,
+            },
+          );
+
+   }
 }
