@@ -108,3 +108,44 @@ export async function GET(req){
 
    }
 }
+
+
+export async function DELETE(req){
+    await connectdb();
+    const id =req.url.split("=")[1];
+
+    try {
+      const deleted = await Interview.findByIdAndDelete(id);
+      if (deleted){
+        return NextResponse.json(
+            {
+              success: true,
+              message: "Interview successfully deleted",
+            },
+            {
+              status: 200,
+            },
+          );
+      }
+      return NextResponse.json(
+            {
+              success: true,
+              message: "Nothing to be Deleted",
+            },
+            {
+              status: 404,
+            },
+          );
+    } catch (error) {
+      return NextResponse.json(
+            {
+              success: false,
+              message: "Something went wrong",
+              found ,
+            },
+            {
+              status: 500,
+            },
+          );
+    }
+}
