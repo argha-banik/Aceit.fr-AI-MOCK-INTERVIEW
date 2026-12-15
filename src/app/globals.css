@@ -2,6 +2,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Michroma&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
 
 @import "tailwindcss";
+@plugin "tailwindcss-motion";
 
 .michroma-regular {
   font-family: "Michroma";
