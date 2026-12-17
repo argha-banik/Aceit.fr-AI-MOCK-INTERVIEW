@@ -6,7 +6,6 @@ import React, { useState, useEffect } from "react";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { toast } from "sonner";
 
-
 const page = () => {
   const [domain, setDomain] = useState("");
   const [domainVisible, setDomainVisible] = useState(false);
@@ -25,14 +24,15 @@ const page = () => {
 
   const router = useRouter();
 
-  const startInterview = async(item) => {
-      if (item){
-        router.push(`/interview?data=${encodeURIComponent(JSON.stringify(item))}`)
-      }
-      else{
-        return;
-      }
-  }
+  const startInterview = async (item) => {
+    if (item) {
+      router.push(
+        `/interview?data=${encodeURIComponent(JSON.stringify(item))}`,
+      );
+    } else {
+      return;
+    }
+  };
 
   const deleteInterview = async (id) => {
     try {
@@ -206,51 +206,52 @@ const page = () => {
 
         {/* fetching list */}
 
-        <div
-          className="w-[90%] md:w-[85%] lg:w-[75%] mt-10 
-                mx-auto bg-white/10 shadow-2xl rounded-xl p-4 md:p-6 
-                z-30"
-        >
+        <div className="w-[90%] md:w-[85%] lg:w-[75%] mt-10 mx-auto bg-white/10 shadow-2xl rounded-xl p-3 sm:p-4 md:p-6 z-30">
           {/* Interview Data */}
-
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 md:gap-4">
             {interviewStore.map((item, index) => (
               <div
-                key={index}
-                className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 items-center p-[1px] rounded-lg overflow-hidden shadow-2xl w-full"
+                key={item._id || index}
+                className="relative p-[1px] rounded-lg overflow-hidden shadow-2xl w-full"
               >
                 <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
 
-                <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 items-center w-full  h-auto p-4 rounded-lg bg-[#1e0345]">
-                  <div className="w-full">
-                    <p className="text-xs text-gray-400">Name</p>
+                <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto] gap-4 lg:gap-6 items-center w-full h-auto p-4 md:p-5 rounded-lg bg-[#1e0345]">
+                  <div className="min-w-0">
+                    <p className="text-xs uppercase tracking-wide text-gray-400">
+                      Name
+                    </p>
                     <p className="font-semibold text-white break-words">
                       {item.name}
                     </p>
                   </div>
 
-                  <div className="w-full">
-                    <p className="text-xs text-gray-400">Domain</p>
+                  <div className="min-w-0">
+                    <p className="text-xs uppercase tracking-wide text-gray-400">
+                      Domain
+                    </p>
                     <p className="text-gray-300 break-words">{item.domain}</p>
                   </div>
 
-                  <div className="w-full">
-                    <p className="text-xs text-gray-400">Role</p>
+                  <div className="min-w-0">
+                    <p className="text-xs uppercase tracking-wide text-gray-400">
+                      Role
+                    </p>
                     <p className="text-gray-300 break-words">
                       {item.interviewType}
                     </p>
                   </div>
 
-                  <div className="sm:col-span-2 lg:col-span-1 lg:flex lg:justify-center">
+                  <div className="sm:col-span-2 lg:col-span-1 flex flex-col sm:flex-row gap-2 sm:gap-3 lg:justify-end">
                     <button
                       onClick={() => startInterview(item)}
-                      className="w-full lg:w-auto px-5 py-2 bg-[#393BB2] text-white rounded-lg text-sm font-medium hover:bg-[#5145c5] transition"
+                      className="w-full sm:flex-1 lg:flex-none lg:w-auto px-5 py-2 bg-[#393BB2] text-white rounded-lg text-sm font-medium hover:bg-[#5145c5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E2CBFF] transition"
                     >
                       View
                     </button>
                     <button
                       onClick={() => deleteInterview(item._id)}
-                      className="w-full lg:w-auto px-5 py-2 bg-[#ef1212] text-white rounded-lg text-sm font-medium hover:bg-[#5145c5] transition"
+                      className="w-full sm:flex-1 lg:flex-none lg:w-auto px-5 py-2 bg-[#ef1212] text-white rounded-lg text-sm font-medium hover:bg-[#c40e0e] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 transition"
                     >
                       Delete
                     </button>
