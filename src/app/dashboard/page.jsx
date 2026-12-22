@@ -39,7 +39,6 @@ const page = () => {
       const res = await axios.delete(`/api/interview?id=${id}`, {
         withCredentials: true,
       });
-      console.log(res.data);
       if (res.status === 200);
       toast.success("Interview Deleted");
     } catch (error) {
@@ -55,7 +54,6 @@ const page = () => {
         const res = await axios.get("/api/interview", {
           withCredentials: true,
         });
-        console.log(res.data);
         setinterviewStore(res.data.found);
       } catch (error) {
         console.log(error);
@@ -75,6 +73,7 @@ const page = () => {
       const res = await axios.post(
         "/api/interview",
         {
+          type:'create',
           name,
           domain,
           interview,

@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { Interview } from "@/models/interview";
 import { connectdb } from "@/config/connectdb";
+
 import * as jose from "jose";
+import { Feedback } from "@/models/feedback";
+
 
 export async function POST(req) {
   await connectdb();
@@ -69,10 +72,82 @@ export async function POST(req) {
         },
       );
     }
-  };
-  if(type === "submit"){
-    const {name , email , domain , interviewTranscript} = body;
-    console.log(name , email , domain , interviewTranscript);
+  }
+  if (type === "submit") {
+    const { name, email, domain, interviewTranscript } = body;
+    // console.log(name, email, domain, interviewTranscript);
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+      });
+
+      const prompt = `DATA:${name},${domain},${JSON.stringify(interviewTranscript)}.
+                      You've been provided with an interview data along with all transcripts now you have to properly
+                      understand and analyse the entire transcript and provide the feedback in properly formatted
+                      markdown string on sections: how much accurately the user is answering, confident levels,
+                      on which areas to improve, pros and cons.
+
+                      NOTE: If you did'nt found necessary information then simply return with a default
+                      message that you did'nt found enough transcript for analyzing but no need to assume anything.  `;
+
+      const interaction = await ai.interactions.create({
+        model: "gemini-3.5-flash-lite",
+        input: prompt,
+      });
+      // console.log(interaction.output_text);//mal
+
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Feedback genareted succesfully",
+          feedback:interaction.output_text,
+        },
+        {
+          status: 200,
+        },
+      );
+    } catch (error) {
+       return NextResponse.json(
+        {
+          success: false,
+          message: "Something went wrong",
+        },
+        {
+          status: 500,
+        },
+      );
+    }
+  }
+
+  if(type === 'save'){
+    const {name ,domain, email, interviewTranscript, feedback} = body;
+
+    try {
+      const newFeedback = new Feedback({
+        name, domain, email, transcript: interviewTranscript, feedback
+      });
+      await newFeedback.save();
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Feedback saved succesfully",
+        },
+        {
+          status: 200,
+        },
+      ); 
+    } catch (error) {
+       return NextResponse.json(
+        {
+          success: false,
+          message: "Something went wrong",
+        },
+        {
+          status: 500,
+        },
+      );
+    }
   }
 }
 

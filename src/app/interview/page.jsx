@@ -1,13 +1,14 @@
 "use client";
 
 import Vapi from "@vapi-ai/web";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { FaUserCircle } from "react-icons/fa";
 import { RiRobot2Fill } from "react-icons/ri";
 import { toast } from "sonner";
 import { FiPhoneOff } from "react-icons/fi";
 import axios from "axios";
+
 
 function Interview() {
   const searchParams = useSearchParams();
@@ -17,6 +18,13 @@ function Interview() {
   const [submiting, setSubmiting] = useState(false);
   const [active, setActive] = useState("");
   const [transcriptMessages, setTranscriptMessages] = useState([]);
+  const [feedbackGenareted ,setfeedbackGenareted] = useState(false);
+  const [feedback ,setfeedback] = useState("");
+  const router = useRouter();
+  const temp = `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean justo orci, facilisis eget bibendum ac, hendrerit et tortor. Aenean a orci congue, porttitor libero eu, cursus lectus. Aliquam ut lacus egestas, vestibulum quam sed, facilisis libero. Suspendisse sodales orci in purus suscipit rhoncus. Donec scelerisque magna a ex imperdiet consequat. Proin facilisis eget turpis vitae sollicitudin. Sed sit amet ante velit.
+
+Suspendisse nunc ligula, finibus eu tristique in, varius vel odio. Sed imperdiet feugiat felis sit amet pharetra. Mauris tempor porttitor ligula, a accumsan turpis rutrum at. Aliquam quis magna quis massa efficitur lobortis sed ac tortor. Morbi egestas ante vitae malesuada egestas. Aenean faucibus, nibh nec tristique pharetra, dui massa maximus felis, ac egestas enim nibh non augue. Praesent suscipit quam risus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nulla tempus viverra tortor, non tincidunt mauris consequat at. Curabitur dictum nunc id metus facilisis sodales. In vitae nisl eu augue dictum dictum at sit amet purus. Integer vulputate diam luctus ante sodales ornare. Morbi sit amet finibus ante. Nunc eget arcu luctus, sodales augue pellentesque, laoreet ex. Morbi malesuada quis nisi ut pretium.`
+
 
   const final = useMemo(
     () => (decoded ? JSON.parse(decoded) : null),
@@ -37,9 +45,12 @@ function Interview() {
         domain: final.domain,
         email: final.userEmail,
         interviewTranscript: transcriptMessages,
-      });
+      },{withCredentials:true});
       if (res.status === 200) {
         toast.dismiss(id);
+        toast.success("feedback genareted succesfully");
+        setfeedbackGenareted(true);
+        setfeedback(res.data.feedback);
       }
     } catch (error) {
       toast.dismiss(id);
@@ -48,6 +59,33 @@ function Interview() {
       console.error(error);
     }
   };
+
+  const saveInterview = async ()=>{
+       if (submiting) return;
+    const id = toast.loading("Submiting Your Interview...");
+    try {
+      const res = await axios.post("/api/interview", {
+        type: "save",
+        name: final.name,
+        domain: final.domain,
+        email: final.userEmail,
+        interviewTranscript: transcriptMessages,
+        feedback
+      },{withCredentials:true});
+      if (res.status === 200) {
+        toast.dismiss(id);
+        toast.success("feedback save succesfully");
+        setTimeout(()=>{
+          router.push('/dashboard');
+        },1500)
+      }
+    } catch (error) {
+      toast.dismiss(id);
+      const message = error?.response?.data?.message || "something went wrong ";
+      toast.error(message);
+      console.error(error);
+    }
+  }
 
   // useEffect(() => {
   //   if (!final) return;
@@ -74,7 +112,7 @@ function Interview() {
   //     },
   //   };
 
-  //   const id=toast.loading("please wait....Starting your interview");
+  //   const id = toast.loading("please wait....Starting your interview");
   //   vapi.on("call-start", () => {
   //     vapi.say(
   //       `Hello...I am Sienna,Your mock interview assistent for the role of ${final.domain}.are you ready?`,
@@ -108,8 +146,17 @@ function Interview() {
   //         message.transcriptType === "final") ||
   //       message?.type === "transcript[transcriptType='final']"
   //     ) {
-  //       if (message.role === "user" || message.role === "assistant") {
-  //         setTranscriptMessages((messages) => [...messages, message]);
+  //       if (
+  //         (message.role === "user" || message.role === "assistant") &&
+  //         typeof message.transcript === "string"
+  //       ) {
+  //         setTranscriptMessages((messages) => [
+  //           ...messages,
+  //           {
+  //             role: message.role === "assistant" ? "agent" : "user",
+  //             messege: message.transcript,
+  //           },
+  //         ]);
   //       }
   //     }
   //     if (message?.type === "status-update" && message.status === "ended") {
@@ -135,8 +182,11 @@ function Interview() {
         className={`${popupVisible ? "block" : "hidden"} h-screen w-full fixed backdrop-blur-3xl bg-black/15 z-50 flex justify-center items-center`}
       >
         <div className="w-[90%] md:w-[60%] lg:w-[40%] h-auto  px-4 py-4 rounded-4xl bg-white flex flex-col justify-center items-center ">
-          <p className="font-semibold">Are you sure you want to exit?</p>
-          <div className="flex flex-row justify-center items-center gap-10 mt-5">
+          <p className={`font-bold ${feedbackGenareted?'hidden':'block'}`}>Are you sure you want to exit?</p>
+          <p className={`${feedbackGenareted?'block':'hidden'}`}>{temp}</p>
+          
+          {/* exit button */}
+          <div className={`flex flex-row justify-center items-center gap-10 mt-5 ${feedbackGenareted?'hidden':'block'}`}>
             <button onClick={submitInterview} className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-[#ef1212] hover:bg-[#c40e0e] text-white  sm:text-base font-bold shadow-lg shadow-red-900/40 hover:shadow-red-700/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 motion-preset-slide-up motion-duration-700 motion-delay-300 ">
               Yes
             </button>
@@ -145,6 +195,19 @@ function Interview() {
               className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-[#e1e9e2] hover:bg-[#c4c0c0] text-black sm:text-base font-bold shadow-lg shadow-gray-900/40 hover:shadow-gray-700/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 motion-preset-slide-up motion-duration-700 motion-delay-300"
             >
               No
+            </button>
+          </div>
+          
+          {/* feedback button */}
+          <div className={`flex flex-row justify-center items-center gap-10 mt-5 ${feedbackGenareted?'block':'hidden'}`}>
+            <button onClick={()=>router.push('/dashboard')} className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-[#ef1212] hover:bg-[#c40e0e] text-white  sm:text-base font-bold shadow-lg shadow-red-900/40 hover:shadow-red-700/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 motion-preset-slide-up motion-duration-700 motion-delay-300 ">
+              Exit
+            </button>
+            <button
+              onClick={saveInterview}
+              className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-[#e1e9e2] hover:bg-[#c4c0c0] text-black sm:text-base font-bold shadow-lg shadow-gray-900/40 hover:shadow-gray-700/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 motion-preset-slide-up motion-duration-700 motion-delay-300"
+            >
+             Save & Exit
             </button>
           </div>
         </div>
