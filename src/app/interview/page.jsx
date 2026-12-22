@@ -2,12 +2,15 @@
 
 import Vapi from "@vapi-ai/web";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { FaUserCircle } from "react-icons/fa";
 import { RiRobot2Fill } from "react-icons/ri";
 import { toast } from "sonner";
 import { FiPhoneOff } from "react-icons/fi";
 import axios from "axios";
+import ReactMarkdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
+import remarkGfm from "remark-gfm";
 
 
 function Interview() {
@@ -20,12 +23,9 @@ function Interview() {
   const [transcriptMessages, setTranscriptMessages] = useState([]);
   const [feedbackGenareted ,setfeedbackGenareted] = useState(false);
   const [feedback ,setfeedback] = useState("");
+  const vapiRef = useRef(null);
   const router = useRouter();
-  const temp = `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean justo orci, facilisis eget bibendum ac, hendrerit et tortor. Aenean a orci congue, porttitor libero eu, cursus lectus. Aliquam ut lacus egestas, vestibulum quam sed, facilisis libero. Suspendisse sodales orci in purus suscipit rhoncus. Donec scelerisque magna a ex imperdiet consequat. Proin facilisis eget turpis vitae sollicitudin. Sed sit amet ante velit.
-
-Suspendisse nunc ligula, finibus eu tristique in, varius vel odio. Sed imperdiet feugiat felis sit amet pharetra. Mauris tempor porttitor ligula, a accumsan turpis rutrum at. Aliquam quis magna quis massa efficitur lobortis sed ac tortor. Morbi egestas ante vitae malesuada egestas. Aenean faucibus, nibh nec tristique pharetra, dui massa maximus felis, ac egestas enim nibh non augue. Praesent suscipit quam risus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nulla tempus viverra tortor, non tincidunt mauris consequat at. Curabitur dictum nunc id metus facilisis sodales. In vitae nisl eu augue dictum dictum at sit amet purus. Integer vulputate diam luctus ante sodales ornare. Morbi sit amet finibus ante. Nunc eget arcu luctus, sodales augue pellentesque, laoreet ex. Morbi malesuada quis nisi ut pretium.`
-
-
+ 
   const final = useMemo(
     () => (decoded ? JSON.parse(decoded) : null),
     [decoded],
@@ -36,6 +36,7 @@ Suspendisse nunc ligula, finibus eu tristique in, varius vel odio. Sed imperdiet
   };
 
   const submitInterview = async () => {
+    vapiRef.current?.end();
     if (submiting) return;
     const id = toast.loading("Submiting Your Interview...");
     try {
@@ -85,96 +86,105 @@ Suspendisse nunc ligula, finibus eu tristique in, varius vel odio. Sed imperdiet
       toast.error(message);
       console.error(error);
     }
+    finally{
+      toast.dismiss(id);
+    }
   }
 
-  // useEffect(() => {
-  //   if (!final) return;
+  useEffect(() => {
+    if (!final) return;
 
-  //   const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_API_KEY);
-  //   const options = {
-  //     model: {
-  //       provider: "openai",
-  //       model: "gpt-3.5-turbo",
-  //       messages: [
-  //         {
-  //           role: "system",
-  //           content: `You are an assistant of ai mock interview platform and your task is to interview candidates
-  //                 based on their provided data.At a time you will ask a candidate a question,he/she will answer
-  //                 it to you.then you will ask another question and this loop will continue.if you don't find relatable questions
-  //                 from the data provided then you can create your own questions with the help of the provided data.
-  //                 NAME:${final.name},ENTERVIEWTYPE:${final.interviewType},DOMAIN:${final.domain},QUESTIONS:${final.questions}`,
-  //         },
-  //       ],
-  //     },
-  //     voice: {
-  //       provider: "deepgram",
-  //       voiceId: "asteria",
-  //     },
-  //   };
+    const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_API_KEY);
+    vapiRef.current = vapi;
+    const options = {
+      model: {
+        provider: "openai",
+        model: "gpt-3.5-turbo",
+        messages: [
+          {
+            role: "system",
+            content: `You are an assistant of ai mock interview platform and your task is to interview candidates
+                  based on their provided data.At a time you will ask a candidate a question,he/she will answer
+                  it to you.then you will ask another question and this loop will continue.if you don't find relatable questions
+                  from the data provided then you can create your own questions with the help of the provided data.
+                  NAME:${final.name},ENTERVIEWTYPE:${final.interviewType},DOMAIN:${final.domain},QUESTIONS:${final.questions}`,
+          },
+        ],
+      },
+      voice: {
+        provider: "deepgram",
+        voiceId: "asteria",
+      },
+    };
 
-  //   const id = toast.loading("please wait....Starting your interview");
-  //   vapi.on("call-start", () => {
-  //     vapi.say(
-  //       `Hello...I am Sienna,Your mock interview assistent for the role of ${final.domain}.are you ready?`,
-  //     );
-  //     toast.dismiss(id);
-  //   });
-  //   vapi.on("speech-start", () => {
-  //     setActive("agent");
-  //     toast.dismiss(id);
-  //   });
-  //   vapi.on("speech-end", () => {
-  //     setActive("user");
-  //   });
-  //   vapi.on("error", (error) => {
-  //     console.error("Vapi Error:", error);
-  //     toast.error("Something went wrong with the interview");
-  //     toast.dismiss(id);
-  //   });
-  //   vapi.on("call-start-failed", (failure) => {
-  //     console.error("Vapi call start failed:", failure);
-  //     toast.dismiss(id);
-  //   });
-  //   vapi.on("call-start-success", (call) => {
-  //     console.info("Vapi call started:", call);
-  //     toast.dismiss(id);
-  //   });
-  //   vapi.on("message", (message) => {
-  //     console.log("Vapi message:", message);
-  //     if (
-  //       (message?.type === "transcript" &&
-  //         message.transcriptType === "final") ||
-  //       message?.type === "transcript[transcriptType='final']"
-  //     ) {
-  //       if (
-  //         (message.role === "user" || message.role === "assistant") &&
-  //         typeof message.transcript === "string"
-  //       ) {
-  //         setTranscriptMessages((messages) => [
-  //           ...messages,
-  //           {
-  //             role: message.role === "assistant" ? "agent" : "user",
-  //             messege: message.transcript,
-  //           },
-  //         ]);
-  //       }
-  //     }
-  //     if (message?.type === "status-update" && message.status === "ended") {
-  //       console.error("Vapi call ended:", message.endedReason ?? "unknown reason");
-  //     }
-  //   });
+    const id = "interview-start";
+    toast.loading("please wait....Starting your interview", { id });
+    vapi.on("call-start", () => {
+      vapi.say(
+        `Hello...I am Sienna,Your mock interview assistent for the role of ${final.domain}.are you ready?`,
+      );
+      toast.dismiss(id);
+    });
+    vapi.on("speech-start", () => {
+      setActive("agent");
+      toast.dismiss(id);
+    });
+    vapi.on("speech-end", () => {
+      setActive("user");
+    });
+    vapi.on("error", (error) => {
+      console.error("Vapi Error:", error);
+      toast.error("Something went wrong with the interview");
+      toast.dismiss(id);
+    });
+    vapi.on("call-start-failed", (failure) => {
+      console.error("Vapi call start failed:", failure);
+      toast.dismiss(id);
+    });
+    vapi.on("call-start-success", (call) => {
+      console.info("Vapi call started:", call);
+      toast.dismiss(id);
+    });
+    vapi.on("message", (message) => {
+      console.log("Vapi message:", message);
+      if (
+        (message?.type === "transcript" &&
+          message.transcriptType === "final") ||
+        message?.type === "transcript[transcriptType='final']"
+      ) {
+        if (
+          (message.role === "user" || message.role === "assistant") &&
+          typeof message.transcript === "string"
+        ) {
+          setTranscriptMessages((messages) => [
+            ...messages,
+            {
+              role: message.role === "assistant" ? "agent" : "user",
+              messege: message.transcript,
+            },
+          ]);
+        }
+      }
+      if (message?.type === "status-update" && message.status === "ended") {
+        console.error("Vapi call ended:", message.endedReason ?? "unknown reason");
+      }
+    });
 
-  //   const startTimer = window.setTimeout(() => {
-  //     vapi.start(options).catch((error) => {
-  //       console.error("Vapi start rejected:", error);
-  //     });
-  //   }, 0);
+    const startTimer = window.setTimeout(() => {
+      vapi.start(options).catch((error) => {
+        console.error("Vapi start rejected:", error);
+        toast.dismiss(id);
+      });
+    }, 0);
 
-  //   return () => {
-  //     window.clearTimeout(startTimer);
-  //     vapi.stop();
-  //   };
-  // }, [final]);
+    return () => {
+      window.clearTimeout(startTimer);
+      toast.dismiss(id);
+      if (vapiRef.current === vapi) vapiRef.current = null;
+      vapi.stop();
+    };
+  }, [final]);
+
 
   return (
     <div className="min-h-screen w-full relative  bg-[linear-gradient(to_bottom,#5f6b5e_0%,#8c84c9_22%,#5b4fb0_38%,#2a2470_55%,#0e0c36_75%,#05051a_100%)] flex flex-col items-center gap-6 md:gap-8 p-4 sm:p-6 lg:p-10">
@@ -183,7 +193,13 @@ Suspendisse nunc ligula, finibus eu tristique in, varius vel odio. Sed imperdiet
       >
         <div className="w-[90%] md:w-[60%] lg:w-[40%] h-auto  px-4 py-4 rounded-4xl bg-white flex flex-col justify-center items-center ">
           <p className={`font-bold ${feedbackGenareted?'hidden':'block'}`}>Are you sure you want to exit?</p>
-          <p className={`${feedbackGenareted?'block':'hidden'}`}>{temp}</p>
+          <div
+            className={`${feedbackGenareted ? "block" : "hidden"} max-h-[60vh] w-full overflow-y-auto whitespace-pre-wrap break-words px-2 text-sm leading-7 text-slate-700 [tab-size:4] sm:text-base [&_a]:text-indigo-700 [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_h1]:mb-3 [&_h1]:mt-5 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-slate-900 [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_li]:pl-1 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-6 [&_p]:mb-3 [&_p:last-child]:mb-0 [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre [&_pre]:rounded-xl [&_pre]:bg-slate-100 [&_pre]:p-4 [&_strong]:font-semibold [&_strong]:text-slate-900 [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-100 [&_th]:p-2 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6`}
+          >
+            <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+              {feedback || "No feedback available"}
+            </ReactMarkdown>
+          </div>
           
           {/* exit button */}
           <div className={`flex flex-row justify-center items-center gap-10 mt-5 ${feedbackGenareted?'hidden':'block'}`}>

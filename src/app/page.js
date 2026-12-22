@@ -12,17 +12,34 @@ export default function Home() {
   const [menuvisible , setvisible ]= useState(false)
   return (
     <>
-    <div className="h-[100vh] w-full relative overflow-hidden flex flex-col justify-start items-center">
-      <img src="/assets/AI_mockinterview_bg.png" className="h-full w-full object-cover " />
-
+    <main className="relative isolate w-full">
+    <div aria-hidden="true" className="fixed inset-0 z-0">
+      <img
+        src="/assets/AI_mockinterview_bg.png"
+        alt=""
+        className="h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-slate-950/40" />
+    </div>
+    <div className="relative z-10">
+    <section id="home" className="h-[100vh] w-full relative overflow-hidden flex flex-col justify-start items-center">
       {/* NAVBAR */}
 
-      <div className={`w-full h-screen backdrop-blur-3xl bg-white/[1%]  z-30 fixed  top-0 ${menuvisible ? "translate-y-0":"-translate-y-full"} duration-500 ease-in-out`}>
+      <div className={`w-full h-screen backdrop-blur-3xl bg-white/[1%]  z-30 fixed  top-0 ${menuvisible ? "translate-y-0":"-translate-y-full"} duration-300 ease-in-out`}>
         <span onClick={()=>setvisible(false)} className=" absolute top-5 right-7 text-4xl text-white "><RxCross1 /></span>
          <div className="text-white w-full montserrat-normal flex flex-col gap-2 text-4xl justify-center items-center mt-60">
-              {navbar.map((item,idx) => {
-            return <span className="" key={idx}>{item.name}</span>
-               })}
+              {navbar.map((item) => {
+                return (
+                  <Link
+                    href={item.link}
+                    onClick={() => setvisible(false)}
+                    className="hover:text-white/75 transition-colors duration-150"
+                    key={item.link}
+                  >
+                    {item.name}
+                  </Link>
+                );
+              })}
           </div>
           <div className=" text-white w-full mt-3 montserrat-normal flex flex-col gap-2 text-4xl justify-center items-center">
             <Link href={"/login"} className="text-white">Login</Link>
@@ -36,9 +53,17 @@ export default function Home() {
           <div className="montserrat-normal">
             <span onClick={()=>setvisible(true)} className="md:hidden text-white"> <GiHamburgerMenu /> </span>
               <div className="hidden md:flex gap-5 text-white">
-              {navbar.map((item,idx) => {
-            return <span className="" key={idx}>{item.name}</span>
-               })}
+              {navbar.map((item) => {
+                return (
+                  <Link
+                    href={item.link}
+                    className="hover:text-white/75 transition-colors duration-150"
+                    key={item.link}
+                  >
+                    {item.name}
+                  </Link>
+                );
+              })}
               </div>
           </div>
           <div className="md:flex gap-3 items-center hidden">
@@ -60,7 +85,88 @@ export default function Home() {
               </span>
       </div>
 
+    </section>
+
+    <section
+      id="about"
+      className="scroll-mt-6 bg-slate-950/70 text-white py-20 sm:py-28"
+    >
+      <div className="mx-auto flex w-[90%] max-w-3xl flex-col items-start">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-300">
+          About ACEIT.FR
+        </p>
+        <h2 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
+          Practice with purpose. Interview with confidence.
+        </h2>
+        <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+          ACEIT.FR helps you prepare for interviews through realistic,
+          voice-based practice. Choose a domain and interview type, work
+          through tailored questions, and review your performance afterward.
+        </p>
+        <p className="mt-4 max-w-2xl leading-7 text-slate-400">
+          Each practice session gives you a place to build confidence, learn
+          from your responses, and keep track of your interview preparation
+          over time.
+        </p>
+        <Link
+          href="/register"
+          className="mt-8 rounded-full bg-white px-6 py-3 font-medium text-slate-950 hover:bg-slate-200 transition-colors duration-150"
+        >
+          Start practicing
+        </Link>
+      </div>
+    </section>
+
+    <section
+      id="features"
+      className="scroll-mt-6 bg-slate-900/70 text-white py-20 sm:py-28"
+    >
+      <div className="mx-auto w-[90%] max-w-5xl">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-300">
+          Features
+        </p>
+        <h2 className="mt-4 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
+          Everything you need to practice your next interview.
+        </h2>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {[
+            {
+              title: "Role-focused questions",
+              description:
+                "Create practice interviews around your chosen domain, interview type, and experience level.",
+            },
+            {
+              title: "Voice-based practice",
+              description:
+                "Answer questions aloud in a conversational mock interview and review the transcript afterward.",
+            },
+            {
+              title: "Personalized feedback",
+              description:
+                "Get a written review of your answers, strengths, and areas to improve, then revisit saved sessions.",
+            },
+          ].map((feature) => (
+            <article
+              key={feature.title}
+              className="rounded-2xl border border-white/10 bg-white/[0.04] p-6"
+            >
+              <h3 className="text-lg font-semibold">{feature.title}</h3>
+              <p className="mt-3 leading-7 text-slate-300">
+                {feature.description}
+              </p>
+            </article>
+          ))}
+        </div>
+        <Link
+          href="/register"
+          className="mt-8 inline-flex rounded-full bg-white px-6 py-3 font-medium text-slate-950 hover:bg-slate-200 transition-colors duration-150"
+        >
+          Create an account
+        </Link>
+      </div>
+    </section>
     </div>
+    </main>
     </>
   );
 }

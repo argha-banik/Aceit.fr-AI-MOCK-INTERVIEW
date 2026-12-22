@@ -3,16 +3,18 @@ import axios from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { IoReturnDownBack } from "react-icons/io5";
 import { toast } from "sonner";
 
 
 
 
-const page = () => {
+const Login = () => {
 
   const [email , setEmail ] = useState('');
   const [password , setPassword ] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   
   const [submitting , setSubmitting ] = useState(false);
   const router = useRouter();
@@ -80,14 +82,23 @@ const page = () => {
           id="email"
           placeholder="Enter your email"
         />
-        <input
-
-           onChange={(e) => setPassword(e.target.value)}
-          className="border-1 border-white rounded-2xl text-start px-10 py-2 "
-          type="password"
-          id="password"
-          placeholder="Enter your password"
-        />
+        <div className="relative">
+          <input
+            onChange={(e) => setPassword(e.target.value)}
+            className="border-1 border-white rounded-2xl text-start px-10 py-2 pr-14"
+            type={passwordVisible ? "text" : "password"}
+            id="password"
+            placeholder="Enter your password"
+          />
+          <button
+            type="button"
+            onClick={() => setPasswordVisible(!passwordVisible)}
+            aria-label={passwordVisible ? "Hide password" : "Show password"}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white transition-colors duration-150"
+          >
+            {passwordVisible ? <FaEyeSlash /> : <FaEye />}
+          </button>
+        </div>
         <Link href={"/login"} className="text-sm w-full text-end pr-3">
           Forget Password ?
         </Link>
@@ -99,4 +110,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Login;

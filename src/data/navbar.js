@@ -1,11 +1,11 @@
 export const navbar = [
     {
         name: "About",
-        link: "/#about"
+        link: "#about"
     },
     {
         name: "Features",
-        link: "/#features"
+        link: "#features"
     }
 ];
  

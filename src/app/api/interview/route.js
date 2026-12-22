@@ -125,7 +125,7 @@ export async function POST(req) {
 
     try {
       const newFeedback = new Feedback({
-        name, domain, email, transcript: interviewTranscript, feedback
+        name, domain, userEmail: email, transcript: interviewTranscript, feedback
       });
       await newFeedback.save();
       return NextResponse.json(

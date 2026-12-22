@@ -4,6 +4,16 @@
 @import "tailwindcss";
 @plugin "tailwindcss-motion";
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 .michroma-regular {
   font-family: "Michroma";
 }

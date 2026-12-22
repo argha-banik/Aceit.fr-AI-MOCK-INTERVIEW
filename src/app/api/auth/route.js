@@ -115,3 +115,20 @@ export async function POST(req) {
     },
   );
 }
+
+export async function DELETE() {
+  const res = NextResponse.json({
+    success: true,
+    message: "Logout successful",
+  });
+
+  res.cookies.set("token", "", {
+    httpOnly: true,
+    secure: false,
+    path: "/",
+    sameSite: "lax",
+    maxAge: 0,
+  });
+
+  return res;
+}
