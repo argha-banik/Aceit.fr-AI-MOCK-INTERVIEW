@@ -7,92 +7,148 @@ import { FaUserCircle } from "react-icons/fa";
 import { RiRobot2Fill } from "react-icons/ri";
 import { toast } from "sonner";
 import { FiPhoneOff } from "react-icons/fi";
+import axios from "axios";
 
 function Interview() {
   const searchParams = useSearchParams();
   const interviewData = searchParams.get("data");
   const decoded = interviewData ? decodeURIComponent(interviewData) : null;
+  const [popupVisible, setPopupVisible] = useState(false);
+  const [submiting, setSubmiting] = useState(false);
+  const [active, setActive] = useState("");
+  const [transcriptMessages, setTranscriptMessages] = useState([]);
+
   const final = useMemo(
     () => (decoded ? JSON.parse(decoded) : null),
     [decoded],
   );
 
-  const finishInterview = () => {};
+  const finishInterview = () => {
+    setPopupVisible(true);
+  };
 
-  const [active, setActive] = useState("");
-
-  useEffect(() => {
-    if (!final) return;
-
-    const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_API_KEY);
-    const options = {
-      model: {
-        provider: "openai",
-        model: "gpt-3.5-turbo",
-        messages: [
-          {
-            role: "system",
-            content: `You are an assistant of ai mock interview platform and your task is to interview candidates
-                  based on their provided data.At a time you will ask a candidate a question,he/she will answer
-                  it to you.then you will ask another question and this loop will continue.if you don't find relatable questions
-                  from the data provided then you can create your own questions with the help of the provided data.
-                  NAME:${final.name},ENTERVIEWTYPE:${final.interviewType},DOMAIN:${final.domain},QUESTIONS:${final.questions}`,
-          },
-        ],
-      },
-      voice: {
-        provider: "deepgram",
-        voiceId: "asteria",
-      },
-    };
-
-    const id=toast.loading("please wait....Starting your interview");
-    vapi.on("call-start", () => {
-      vapi.say(
-        `Hello...I am Sienna,Your mock interview assistent for the role of ${final.domain}.are you ready?`,
-      );
-      toast.dismiss(id);
-    });
-    vapi.on("speech-start", () => {
-      setActive("agent");
-      toast.dismiss(id);
-    });
-    vapi.on("speech-end", () => {
-      setActive("user");
-    });
-    vapi.on("error", (error) => {
-      console.error("Vapi Error:", error);
-      toast.error("Something went wrong with the interview");
-      toast.dismiss(id);
-    });
-    vapi.on("call-start-failed", (failure) => {
-      console.error("Vapi call start failed:", failure);
-      toast.dismiss(id);
-    });
-    vapi.on("call-start-success", (call) => {
-      console.info("Vapi call started:", call);
-      toast.dismiss(id);
-    });
-    vapi.on("message", (message) => {
-      if (message?.type === "status-update" && message.status === "ended") {
-        console.error("Vapi call ended:", message.endedReason ?? "unknown reason");
-      }
-    });
-
-    const startTimer = window.setTimeout(() => {
-      vapi.start(options).catch((error) => {
-        console.error("Vapi start rejected:", error);
+  const submitInterview = async () => {
+    if (submiting) return;
+    const id = toast.loading("Submiting Your Interview...");
+    try {
+      const res = await axios.post("/api/interview", {
+        type: "submit",
+        name: final.name,
+        domain: final.domain,
+        email: final.userEmail,
+        interviewTranscript: transcriptMessages,
       });
-    }, 0);
+      if (res.status === 200) {
+        toast.dismiss(id);
+      }
+    } catch (error) {
+      toast.dismiss(id);
+      const message = error?.response?.data?.message || "something went wrong ";
+      toast.error(message);
+      console.error(error);
+    }
+  };
 
-    return () => {
-      window.clearTimeout(startTimer);
-      vapi.stop();
-    };
-  }, [final]);
+  // useEffect(() => {
+  //   if (!final) return;
+
+  //   const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_API_KEY);
+  //   const options = {
+  //     model: {
+  //       provider: "openai",
+  //       model: "gpt-3.5-turbo",
+  //       messages: [
+  //         {
+  //           role: "system",
+  //           content: `You are an assistant of ai mock interview platform and your task is to interview candidates
+  //                 based on their provided data.At a time you will ask a candidate a question,he/she will answer
+  //                 it to you.then you will ask another question and this loop will continue.if you don't find relatable questions
+  //                 from the data provided then you can create your own questions with the help of the provided data.
+  //                 NAME:${final.name},ENTERVIEWTYPE:${final.interviewType},DOMAIN:${final.domain},QUESTIONS:${final.questions}`,
+  //         },
+  //       ],
+  //     },
+  //     voice: {
+  //       provider: "deepgram",
+  //       voiceId: "asteria",
+  //     },
+  //   };
+
+  //   const id=toast.loading("please wait....Starting your interview");
+  //   vapi.on("call-start", () => {
+  //     vapi.say(
+  //       `Hello...I am Sienna,Your mock interview assistent for the role of ${final.domain}.are you ready?`,
+  //     );
+  //     toast.dismiss(id);
+  //   });
+  //   vapi.on("speech-start", () => {
+  //     setActive("agent");
+  //     toast.dismiss(id);
+  //   });
+  //   vapi.on("speech-end", () => {
+  //     setActive("user");
+  //   });
+  //   vapi.on("error", (error) => {
+  //     console.error("Vapi Error:", error);
+  //     toast.error("Something went wrong with the interview");
+  //     toast.dismiss(id);
+  //   });
+  //   vapi.on("call-start-failed", (failure) => {
+  //     console.error("Vapi call start failed:", failure);
+  //     toast.dismiss(id);
+  //   });
+  //   vapi.on("call-start-success", (call) => {
+  //     console.info("Vapi call started:", call);
+  //     toast.dismiss(id);
+  //   });
+  //   vapi.on("message", (message) => {
+  //     console.log("Vapi message:", message);
+  //     if (
+  //       (message?.type === "transcript" &&
+  //         message.transcriptType === "final") ||
+  //       message?.type === "transcript[transcriptType='final']"
+  //     ) {
+  //       if (message.role === "user" || message.role === "assistant") {
+  //         setTranscriptMessages((messages) => [...messages, message]);
+  //       }
+  //     }
+  //     if (message?.type === "status-update" && message.status === "ended") {
+  //       console.error("Vapi call ended:", message.endedReason ?? "unknown reason");
+  //     }
+  //   });
+
+  //   const startTimer = window.setTimeout(() => {
+  //     vapi.start(options).catch((error) => {
+  //       console.error("Vapi start rejected:", error);
+  //     });
+  //   }, 0);
+
+  //   return () => {
+  //     window.clearTimeout(startTimer);
+  //     vapi.stop();
+  //   };
+  // }, [final]);
 
   return (
-    <div className="min-h-screen w-full  bg-[linear-gradient(to_bottom,#5f6b5e_0%,#8c84c9_22%,#5b4fb0_38%,#2a2470_55%,#0e0c36_75%,#05051a_100%)] flex flex-col items-center gap-6 md:gap-8 p-4 sm:p-6 lg:p-10">
+    <div className="min-h-screen w-full relative  bg-[linear-gradient(to_bottom,#5f6b5e_0%,#8c84c9_22%,#5b4fb0_38%,#2a2470_55%,#0e0c36_75%,#05051a_100%)] flex flex-col items-center gap-6 md:gap-8 p-4 sm:p-6 lg:p-10">
+      <div
+        className={`${popupVisible ? "block" : "hidden"} h-screen w-full fixed backdrop-blur-3xl bg-black/15 z-50 flex justify-center items-center`}
+      >
+        <div className="w-[90%] md:w-[60%] lg:w-[40%] h-auto  px-4 py-4 rounded-4xl bg-white flex flex-col justify-center items-center ">
+          <p className="font-semibold">Are you sure you want to exit?</p>
+          <div className="flex flex-row justify-center items-center gap-10 mt-5">
+            <button onClick={submitInterview} className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-[#ef1212] hover:bg-[#c40e0e] text-white  sm:text-base font-bold shadow-lg shadow-red-900/40 hover:shadow-red-700/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 motion-preset-slide-up motion-duration-700 motion-delay-300 ">
+              Yes
+            </button>
+            <button
+              onClick={() => setPopupVisible(false)}
+              className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-[#e1e9e2] hover:bg-[#c4c0c0] text-black sm:text-base font-bold shadow-lg shadow-gray-900/40 hover:shadow-gray-700/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 motion-preset-slide-up motion-duration-700 motion-delay-300"
+            >
+              No
+            </button>
+          </div>
+        </div>
+      </div>
       <div className="w-full flex-1 flex flex-col lg:flex-row items-stretch gap-4 md:gap-6 lg:gap-8">
         <div
           className={`relative flex-1 min-h-[260px] flex flex-col justify-center items-center gap-4 rounded-3xl bg-white/5 border shadow-2xl overflow-hidden transition-all duration-500 ease-in-out motion-preset-slide-up motion-duration-700 ${
